@@ -1,69 +1,125 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reminder</title>
+    <style>
+      @media screen and (max-width: 600px) {
+        .content {
+          width: 100% !important;
+          display: block !important;
+          padding: 10px !important;
+        }
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reminder</title>
-  <style>
-    @media screen and (max-width: 600px) {
-      .content {
-        width: 100% !important;
-        display: block !important;
-        padding: 10px !important;
+        .body,
+        .footer {
+          padding: 20px !important;
+        }
       }
+    </style>
+  </head>
 
-      .body,
-      .footer {
-        padding: 20px !important;
-      }
-    }
-  </style>
-</head>
+  <body
+    style="
+      font-family: &quot;Poppins&quot;, Arial, sans-serif;
+      background-color: #e0e0e0;
+    "
+  >
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td align="center" style="padding: 20px">
+          <table
+            class="content"
+            width="600"
+            border="0"
+            cellspacing="0"
+            cellpadding="0"
+            style="
+              border-collapse: collapse;
+              border: 1px solid #cccccc;
+              background-color: #ffffff;
+            "
+          >
+            <!-- Header -->
+            <tr>
+              <td
+                class="header"
+                style="
+                  background: repeating-linear-gradient(
+                    63.435deg,
+                    #bd00ff,
+                    #bd00ff 3px,
+                    #d7ff00 3px,
+                    #d7ff00 6px
+                  );
+                  padding: 20px;
+                  margin: 0px;
+                  height: 50px;
+                "
+              >
+                <img
+                  src="https://prozessor-aarau.ch/user/themes/prozessor-2023/images/maillogo.png"
+                  alt="logo"
+                  style="
+                    margin: 0px;
+                    padding: 0px;
+                    max-width: 100%;
+                    height: auto;
+                  "
+                />
+              </td>
+            </tr>
 
-<body style="font-family: 'Poppins', Arial, sans-serif; background-color: #E0E0E0;">
-  <table width="100%" border="0" cellspacing="0" cellpadding="0">
-    <tr>
-      <td align="center" style="padding: 20px;">
-        <table class="content" width="600" border="0" cellspacing="0" cellpadding="0"
-          style="border-collapse: collapse; border: 1px solid #cccccc; background-color: #FFFFFF;">
-          <!-- Header -->
-          <tr>
-            <td class="header"
-              style="background: repeating-linear-gradient( 63.435deg, #BD00FF, #BD00FF 3px, #D7FF00 3px, #D7FF00 6px ); padding: 20px; margin: 0px; height: 50px;">
-              <img src="https://prozessor-aarau.ch/user/themes/prozessor-2023/images/maillogo.png" alt="logo"
-                style="margin: 0px; padding: 0px; max-width: 100%; height: auto;">
-            </td>
-          </tr>
-
-          <!-- Body -->
-          <tr>
-            <td class="body" style="padding: 40px; text-align: left; font-size: 16px; line-height: 1.6;">
-              <h1 style="color: #bd00ff; margin-top: 0px;">Erinnerung Abonnement</h1>
-              Hallo [%firstname%]
-              <br><br>
-              [%reminder%]
-              <br><br>
-              [%calltoaction%]
-              <br><br>
-              Natürlich haben wir auch Verständnis dafür, wenn du den Prozessor nicht mehr weiter nutzen oder
-              unterstützen möchtest/kannst und
-              bitten dich in diesem Fall, deinen Zugangsbadge [%bringback%] in den Prozessor zu bringen
-              oder uns diesen per Post zukommen zu lassen.
-              <br><br>
-              Bei Fragen darfst du dich sehr gerne melden. Sollte dich diese Mail
-              erreichen, obwohl du bereits ein neues Abonnement einbezahlt hast, so ist es vielleicht bei uns
-              untergegangen. Melde dich bei uns, dann können wir dem nachgehen. <br><br>
-              Liebe Grüsse
-              <br>
-              der Prozessor Vorstand
-            </td>
-          </tr>
-          <!-- Footer -->
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-
+            <!-- Body -->
+            <tr>
+              <td
+                class="body"
+                style="
+                  padding: 40px;
+                  text-align: left;
+                  font-size: 16px;
+                  line-height: 1.6;
+                "
+              >
+                <h1 style="color: #bd00ff; margin-top: 0px">
+                  Erinnerung Abonnement
+                </h1>
+                Hallo [%firstname%]
+                <br /><br />
+                [%reminder%]
+                <br /><br />
+                [%calltoaction%]
+                <br /><br />
+                <strong
+                  >Wichtiger Hinweis: Der Prozessor hat die Kündigung für die
+                  Räumlichkeiten erhalten. Im Moment ist noch keine
+                  Anschlusslösung spruchreif. Wir arbeiten auf Hochtouren daran,
+                  einen neuen Ort für den Prozessor zu finden. Wir sind
+                  optimistisch, dennoch könntest du schlimmstenfalls die
+                  Werkstatt nur bis August 2027 nutzen. Es werden keine
+                  Restbeträge zurückerstattet.</strong
+                >
+                <br /><br />
+                Natürlich haben wir auch Verständnis dafür, wenn du den
+                Prozessor nicht mehr weiter nutzen oder unterstützen
+                möchtest/kannst und bitten dich in diesem Fall, deinen
+                Zugangsbadge [%bringback%] in den Prozessor zu bringen oder uns
+                diesen per Post zukommen zu lassen.
+                <br /><br />
+                Bei Fragen darfst du dich sehr gerne melden. Sollte dich diese
+                Mail erreichen, obwohl du bereits ein neues Abonnement
+                einbezahlt hast, so ist es vielleicht bei uns untergegangen.
+                Melde dich bei uns, dann können wir dem nachgehen. <br /><br />
+                Liebe Grüsse
+                <br />
+                der Prozessor Vorstand
+              </td>
+            </tr>
+            <!-- Footer -->
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
 </html>
