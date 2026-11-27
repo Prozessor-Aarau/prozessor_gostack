@@ -30,7 +30,7 @@ func Newsletter(newsletter models.Newsletter) (string, error) {
 		switch e.Type {
 
 		case "text":
-			textFields := string(mdToHTML([]byte(e.Content)))
+			textFields := styleMarkdownHTML(string(mdToHTML([]byte(e.Content))), newsletter.ColorBase)
 			content += fmt.Sprintf(`
           <tr>
             <td align="left" class="body" style="padding: 0 40px; font-size: 16px; line-height: 1.6;">
@@ -78,7 +78,7 @@ func Newsletter(newsletter models.Newsletter) (string, error) {
 			eventHTML = `
 					<tr>
 						<td class="body" style="line-height: 1.6; font-size: 16px; padding: 0px 40px;" align="left">
-						<h2 style="margin-top: auto;">Kalender</h2>
+						<h2 style="margin-top: auto; color: [%basecolor%];">Kalender</h2>
 							<table width="100%" cellspacing="0" cellpadding="0" align="left" style="border-spacing: 0 10px;">
 						`
 			for _, e := range events {
@@ -167,13 +167,17 @@ func Newsletter(newsletter models.Newsletter) (string, error) {
 	msgToSend = strings.Replace(msgToSend, "[%accentcolor%]", newsletter.ColorAccent, -1)
 	msgToSend = strings.Replace(msgToSend, "[%colorfont%]", colorfont, -1)
 
-	// apply styles
-	msgToSend = strings.Replace(msgToSend, `<h1`, fmt.Sprintf(`<h1 style="color: %s"`, newsletter.ColorBase), -1)
-	msgToSend = strings.Replace(msgToSend, `<h2`, fmt.Sprintf(`<h2 style="color: %s"`, newsletter.ColorBase), -1)
-	msgToSend = strings.Replace(msgToSend, `<h3`, fmt.Sprintf(`<h3 style="color: %s"`, newsletter.ColorBase), -1)
-	msgToSend = strings.Replace(msgToSend, `<a href`, fmt.Sprintf(`<a style="text-decoration: none; color: %s; font-style: italic;" href`, newsletter.ColorBase), -1)
-
 	return msgToSend, nil
+}
+
+// styleMarkdownHTML colors headings and links generated from markdown
+func styleMarkdownHTML(s string, color string) string {
+	s = strings.ReplaceAll(s, `<h1`, fmt.Sprintf(`<h1 style="color: %s"`, color))
+	s = strings.ReplaceAll(s, `<h2`, fmt.Sprintf(`<h2 style="color: %s"`, color))
+	s = strings.ReplaceAll(s, `<h3`, fmt.Sprintf(`<h3 style="color: %s"`, color))
+	s = strings.ReplaceAll(s, `<a href`, fmt.Sprintf(`<a style="text-decoration: none; color: %s; font-style: italic;" href`, color))
+
+	return s
 }
 
 func mdToHTML(md []byte) []byte {

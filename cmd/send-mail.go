@@ -67,6 +67,11 @@ func sendMsg(m models.MailData) {
 	email.SetFrom(from).AddTo(m.To).SetSubject(m.Subject)
 	email.SetBody(mail.TextHTML, m.Content)
 
+	if len(m.UnsubscribeURL) > 0 {
+		email.SetListUnsubscribe("<" + m.UnsubscribeURL + ">")
+		email.AddHeader("List-Unsubscribe-Post", "List-Unsubscribe=One-Click")
+	}
+
 	if len(m.File) > 0 {
 		email.Attach(&mail.File{FilePath: m.File})
 	}

@@ -23,6 +23,9 @@ func NoSurf(next http.Handler) http.Handler {
 	// do exempt newsletter subscribtion
 	csrfHandler.ExemptPath("/subscribe")
 
+	// mail clients send one-click unsubscribe requests without a csrf token
+	csrfHandler.ExemptGlob("/unsubscribe/*")
+
 	return csrfHandler
 }
 

@@ -3,6 +3,7 @@ package handlers
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -613,9 +614,11 @@ func (m *Repository) sendNewsletters(id int) {
 		// replace per user strings for recipient groups
 		// unsubscribe if its a newsletter
 		vTemplate := template
+		unsubscribeURL := ""
 		if nl.RecipientGroup == "newsletter" {
 			// string to replace with
 			unsubscribeString := r.ID + "?registered=" + strconv.FormatBool(len(r.City) > 0)
+			unsubscribeURL = "https://db.prozessor-aarau.ch/unsubscribe/" + unsubscribeString
 
 			// replace string
 			vTemplate = strings.Replace(template, "[%unsubscribe%]", unsubscribeString, 1)
@@ -623,9 +626,10 @@ func (m *Repository) sendNewsletters(id int) {
 
 		// create model for mail
 		msg := models.MailData{
-			To:      r.Email,
-			Subject: nl.Title,
-			Content: vTemplate,
+			To:             r.Email,
+			Subject:        nl.Title,
+			Content:        vTemplate,
+			UnsubscribeURL: unsubscribeURL,
 		}
 
 		// send to channel
@@ -677,25 +681,45 @@ func (m *Repository) HandleNewsletterProgressBar(w http.ResponseWriter, r *http.
 	w.(http.Flusher).Flush()
 }
 
-// HandleNewsletterUnsubscribe the unsubscribe from newsletters
-func (m *Repository) HandleNewsletterUnsubscribe(w http.ResponseWriter, r *http.Request) error {
-	// get id
+// parseUnsubscribeParams reads and validates the recipient id and registered flag of an unsubscribe link
+func parseUnsubscribeParams(r *http.Request) (string, bool, error) {
 	id := chi.URLParam(r, "id")
 
 	if _, err := uuid.Parse(id); err != nil {
 		slog.Error(fmt.Sprintf("unsubscribe called with invalid id %q (possibly URL rewriting by mail relay): %v", id, err))
-		return fmt.Errorf("invalid unsubscribe link")
+		return "", false, fmt.Errorf("invalid unsubscribe link")
 	}
 
-	// get if registered or not
-	memberParam := r.URL.Query().Get("registered")
-	mem, err := strconv.ParseBool(memberParam)
+	registered, err := strconv.ParseBool(r.URL.Query().Get("registered"))
 	if err != nil {
-		return fmt.Errorf("failed to parse bool: %w", err)
+		return "", false, fmt.Errorf("failed to parse bool: %w", err)
+	}
+
+	return id, registered, nil
+}
+
+// HandleNewsletterUnsubscribeConfirm shows a confirmation page, so link scanners opening the link don't unsubscribe anyone
+func (m *Repository) HandleNewsletterUnsubscribeConfirm(w http.ResponseWriter, r *http.Request) error {
+	id, registered, err := parseUnsubscribeParams(r)
+	if err != nil {
+		return err
+	}
+
+	return rendering(w, r, newsletter.UnsubscribeConfirm(id, registered))
+}
+
+// HandleNewsletterUnsubscribe removes the recipient from the newsletter (confirmation form and one-click unsubscribe by mail clients)
+func (m *Repository) HandleNewsletterUnsubscribe(w http.ResponseWriter, r *http.Request) error {
+	id, registered, err := parseUnsubscribeParams(r)
+	if err != nil {
+		return err
 	}
 
 	// remove recipient from db or set false for newsletter
-	recipient, err := m.DB.NewsletterUnsubscribe(id, mem)
+	recipient, err := m.DB.NewsletterUnsubscribe(id, registered)
+	if errors.Is(err, sql.ErrNoRows) {
+		return rendering(w, r, newsletter.Unsubscribe(models.Visitor{}))
+	}
 	if err != nil {
 		return fmt.Errorf("to unsubscribe recipient with id %s from newsletter: %w", id, err)
 	}

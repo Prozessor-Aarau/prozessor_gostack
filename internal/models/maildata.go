@@ -11,5 +11,6 @@ type MailData struct {
 	Subject    string
 	Content    string
 	File       string
+	UnsubscribeURL string
 	// Template string
 }

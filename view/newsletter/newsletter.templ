@@ -665,13 +665,31 @@ templ elementPicture(element models.NewsletterElement, errors ElementError) {
 	</fieldset>
 }
 
+templ UnsubscribeConfirm(id string, registered bool) {
+	@layout.App(false, models.Visitor{}) {
+		<div class="prose p-4 container mx-auto flex flex-col gap-2 w-11/12 max-w-4xl">
+			<h2 class="mx-auto pt-6">Vom Newsletter abmelden?</h2>
+			<p>
+				Bestätige bitte, dass du den Prozessor Newsletter nicht mehr erhalten möchtest.
+			</p>
+			<form method="post" action={ templ.URL("/unsubscribe/" + id + "?registered=" + strconv.FormatBool(registered)) } class="not-prose mx-auto py-6">
+				<button type="submit" class="btn btn-error">Ja, abmelden</button>
+			</form>
+		</div>
+	}
+}
+
 templ Unsubscribe(recipient models.Visitor) {
 	@layout.App(false, models.Visitor{}) {
 		<div class="prose p-4 container mx-auto flex flex-col gap-2 w-11/12 max-w-4xl">
-			<h2 class="mx-auto pt-6">Hallo { recipient.FirstName }! Wir haben dich vom Newsletter abgemeldet</h2>
-			<p>
-				Deine E-Mailadresse: { recipient.Email } wird bei künftigen Newslettern nicht mehr berücksichtigt.
-			</p>
+			if len(recipient.Email) == 0 {
+				<h2 class="mx-auto pt-6">Du bist bereits vom Newsletter abgemeldet</h2>
+			} else {
+				<h2 class="mx-auto pt-6">Hallo { recipient.FirstName }! Wir haben dich vom Newsletter abgemeldet</h2>
+				<p>
+					Deine E-Mailadresse: { recipient.Email } wird bei künftigen Newslettern nicht mehr berücksichtigt.
+				</p>
+			}
 			<p>
 				Möchtest du zu einem späteren Zeitpunkt den Newsletter wieder erhalten, so darfst du dich gerne bei uns melden oder
 				dich direkt auf der Webseite wieder für den Newsletter registrieren.
